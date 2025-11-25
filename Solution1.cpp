@@ -52,8 +52,12 @@ private:
 
 /* global vars */
 const int bufferSize = 5;
-const int numConsumers = 3;
-const int numProducers = 3;
+const int numReaders = 3;
+const int numWriters = 3;
+
+// Solution 1
+const int readers = 0;
+Semaphore roomEmpty(1);
 
 /* semaphores are declared global so they can be accessed
  in main() and in thread routine. */
@@ -62,35 +66,35 @@ Semaphore Spaces(bufferSize);
 Semaphore Items(0);
 
 /*
-    Producer function
+    Writer function
 */
-void *Producer ( void *threadID ) {
+void *Writer ( void *threadID ) {
     // Thread number
     int x = (long)threadID;
 
+
+    // Solution 1
     while( 1 ) {
         sleep(3); // Slow the thread down a bit so we can see what is going on
-        Spaces.wait();
-        Mutex.wait();
-            printf("Producer %d adding item to buffer \n", x);
+        roomEmpty.wait();
+            printf("Writer %d adding item to buffer \n", x);
             fflush(stdout);
-        Mutex.signal();
-        Items.signal();
+        roomEmpty.signal();
     }
 
 }
 
 /*
-    Consumer function
+    Reader function
 */
-void *Consumer ( void *threadID ) {
+void *Reader ( void *threadID ) {
     // Thread number
     int x = (long)threadID;
 
     while( 1 ) {
         Items.wait();
         Mutex.wait();
-            printf("Consumer %d removing item from buffer \n", x);
+            printf("Reader %d removing item from buffer \n", x);
             fflush(stdout);
         Mutex.signal();
         Spaces.signal();
@@ -100,26 +104,26 @@ void *Consumer ( void *threadID ) {
 }
 
 int main(int argc, char **argv ) {
-    pthread_t producerThread[ numProducers ];
-    pthread_t consumerThread[ numConsumers ];
+    pthread_t writerThread[ numWriters ];
+    pthread_t readerThread[ numReaders ];
 
-    // Create the producers
-    for( long p = 0; p < numProducers; p++ ) {
-        int rc = pthread_create ( &producerThread[ p ], NULL,
-                                  Producer, (void *) (p+1) );
+    // Create the Writers
+    for( long p = 0; p < numWriters; p++ ) {
+        int rc = pthread_create ( &writerThread[ p ], NULL,
+                                  Writer, (void *) (p+1) );
         if (rc) {
-            printf("ERROR creating producer thread # %d; \
+            printf("ERROR creating Writer thread # %d; \
                     return code from pthread_create() is %d\n", p, rc);
             exit(-1);
         }
     }
 
-    // Create the consumers
-    for( long c = 0; c < numConsumers; c++ ) {
-        int rc = pthread_create ( &consumerThread[ c ], NULL,
-                                  Consumer, (void *) (c+1) );
+    // Create the readers
+    for( long c = 0; c < numReaders; c++ ) {
+        int rc = pthread_create ( &readerThread[ c ], NULL,
+                                  Reader, (void *) (c+1) );
         if (rc) {
-            printf("ERROR creating consumer thread # %d; \
+            printf("ERROR creating reader thread # %d; \
                     return code from pthread_create() is %d\n", c, rc);
             exit(-1);
         }
