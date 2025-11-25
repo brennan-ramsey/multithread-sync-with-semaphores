@@ -56,12 +56,14 @@ class Lightswitch {
 public:
     // Constructor
     Lightswitch() {
+	counter = 0;
+	mutex = Semaphore(1);
     }
 
     // Lock
     void lock(Semaphore semaphore) {
 	mutex.wait();
-	     counter += 1
+	     counter += 1;
 	     if (counter == 1) {
 		semaphore.wait();
 	     }
@@ -70,7 +72,7 @@ public:
 
     // Unlock
     void unlock(Semaphore semaphore) {
-	mutex.wait()
+	mutex.wait();
 	    counter -= 1;
 	    if (counter == 0) {
 		semaphore.signal();
@@ -79,9 +81,9 @@ public:
     }
 
 private:
-    int counter = 0;
-    Semaphore mutex(1);
-}
+    int counter;
+    Semaphore mutex;
+};
 
 /* global vars */
 const int bufferSize = 5;
@@ -89,7 +91,7 @@ const int numReaders = 3;
 const int numWriters = 3;
 
 // Solution 1
-readSwitch = Lightswitch();
+Lightswitch readSwitch();
 Semaphore roomEmpty(1);
 Semaphore turnstile(1);
 
