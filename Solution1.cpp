@@ -56,7 +56,7 @@ const int numReaders = 3;
 const int numWriters = 3;
 
 // Solution 1
-const int readers = 0;
+int readers = 0;
 Semaphore roomEmpty(1);
 
 /* semaphores are declared global so they can be accessed
@@ -91,13 +91,25 @@ void *Reader ( void *threadID ) {
     // Thread number
     int x = (long)threadID;
 
+    // Solution 1
     while( 1 ) {
-        Items.wait();
         Mutex.wait();
-            printf("Reader %d removing item from buffer \n", x);
-            fflush(stdout);
-        Mutex.signal();
-        Spaces.signal();
+	    readers += 1;
+	    if (readers == 1) {
+		roomEmpty.wait();
+	    }
+	Mutex.signal();
+
+        printf("Reader %d removing item from buffer \n", x);
+        fflush(stdout);
+
+	Mutex.wait();
+	    readers -= 1;
+	    if (readers == 0) {
+		roomEmpty.signal();
+	    }
+	Mutex.signal();
+
         sleep(5);   // Slow the thread down a bit so we can see what is going on
     }
 
