@@ -50,14 +50,48 @@ private:
     sem_t mSemaphore;
 };
 
+// Lightswitch class for Solution 1
+class Lightswitch {
+
+public:
+    // Constructor
+    Lightswitch() {
+    }
+
+    // Lock
+    void lock(Semaphore semaphore) {
+	mutex.wait();
+	     counter += 1
+	     if (counter == 1) {
+		semaphore.wait();
+	     }
+	mutex.signal();
+    }
+
+    // Unlock
+    void unlock(Semaphore semaphore) {
+	mutex.wait()
+	    counter -= 1;
+	    if (counter == 0) {
+		semaphore.signal();
+	    }
+	mutex.signal();
+    }
+
+private:
+    int counter = 0;
+    Semaphore mutex(1);
+}
+
 /* global vars */
 const int bufferSize = 5;
 const int numReaders = 3;
 const int numWriters = 3;
 
 // Solution 1
-int readers = 0;
+readSwitch = Lightswitch();
 Semaphore roomEmpty(1);
+Semaphore turnstile(1);
 
 /* semaphores are declared global so they can be accessed
  in main() and in thread routine. */
