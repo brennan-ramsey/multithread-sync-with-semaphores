@@ -6,7 +6,7 @@
 // Compilation:
 //
 //       g++ main.cpp -lpthread -o main -lm
-// or 
+// or
 //      make
 //
 
@@ -24,62 +24,51 @@ using namespace std;
 /*
  This wrapper class for semaphore.h functions is from:
  http://stackoverflow.com/questions/2899604/using-sem-t-in-a-qt-project
- */
+*/
 class Semaphore {
+
 public:
     // Constructor
-    Semaphore(int initialValue)
-    {
+    Semaphore(int initialValue) {
         sem_init(&mSemaphore, 0, initialValue);
     }
     // Destructor
-    ~Semaphore()
-    {
+    ~Semaphore() {
         sem_destroy(&mSemaphore); /* destroy semaphore */
     }
-    
+
     // wait
-    void wait()
-    {
+    void wait() {
         sem_wait(&mSemaphore);
     }
     // signal
-    void signal()
-    {
+    void signal() {
         sem_post(&mSemaphore);
     }
-    
-    
+
 private:
     sem_t mSemaphore;
 };
 
-
-
-
 /* global vars */
 const int bufferSize = 5;
-const int numConsumers = 3; 
-const int numProducers = 3; 
+const int numConsumers = 3;
+const int numProducers = 3;
 
 /* semaphores are declared global so they can be accessed
  in main() and in thread routine. */
 Semaphore Mutex(1);
 Semaphore Spaces(bufferSize);
-Semaphore Items(0);             
-
-
+Semaphore Items(0);
 
 /*
-    Producer function 
+    Producer function
 */
-void *Producer ( void *threadID )
-{
-    // Thread number 
+void *Producer ( void *threadID ) {
+    // Thread number
     int x = (long)threadID;
 
-    while( 1 )
-    {
+    while( 1 ) {
         sleep(3); // Slow the thread down a bit so we can see what is going on
         Spaces.wait();
         Mutex.wait();
@@ -92,15 +81,13 @@ void *Producer ( void *threadID )
 }
 
 /*
-    Consumer function 
+    Consumer function
 */
-void *Consumer ( void *threadID )
-{
-    // Thread number 
+void *Consumer ( void *threadID ) {
+    // Thread number
     int x = (long)threadID;
-    
-    while( 1 )
-    {
+
+    while( 1 ) {
         Items.wait();
         Mutex.wait();
             printf("Consumer %d removing item from buffer \n", x);
@@ -112,16 +99,13 @@ void *Consumer ( void *threadID )
 
 }
 
-
-int main(int argc, char **argv )
-{
+int main(int argc, char **argv ) {
     pthread_t producerThread[ numProducers ];
     pthread_t consumerThread[ numConsumers ];
 
     // Create the producers 
-    for( long p = 0; p < numProducers; p++ )
-    {
-        int rc = pthread_create ( &producerThread[ p ], NULL, 
+    for( long p = 0; p < numProducers; p++ ) {
+        int rc = pthread_create ( &producerThread[ p ], NULL,
                                   Producer, (void *) (p+1) );
         if (rc) {
             printf("ERROR creating producer thread # %d; \
@@ -131,9 +115,8 @@ int main(int argc, char **argv )
     }
 
     // Create the consumers 
-    for( long c = 0; c < numConsumers; c++ )
-    {
-        int rc = pthread_create ( &consumerThread[ c ], NULL, 
+    for( long c = 0; c < numConsumers; c++ ) {
+        int rc = pthread_create ( &consumerThread[ c ], NULL,
                                   Consumer, (void *) (c+1) );
         if (rc) {
             printf("ERROR creating consumer thread # %d; \
@@ -144,16 +127,8 @@ int main(int argc, char **argv )
 
     printf("Main: program completed. Exiting.\n");
 
-
     // To allow other threads to continue execution, the main thread 
     // should terminate by calling pthread_exit() rather than exit(3). 
     pthread_exit(NULL); 
 
-
 } /* main() */
-
-
-
-
-
-
